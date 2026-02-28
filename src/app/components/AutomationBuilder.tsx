@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   addEdge,
   Background,
@@ -17,6 +17,7 @@ import {
 } from "@xyflow/react";
 
 import Sidebar from "./Sidebar";
+import NodeEditModal from "./NodeEditModal";
 import { useDnD } from "../contexts/DnDContext";
 
 import "@xyflow/react/dist/style.css";
@@ -39,6 +40,7 @@ const AutomationBuilder = () => {
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [editingNode, setEditingNode] = useState<Node | null>(null);
 
   // we load the data from the server on mount
   useEffect(() => {
@@ -75,17 +77,40 @@ const AutomationBuilder = () => {
         x: event.clientX,
         y: event.clientY,
       });
-      const newNode = {
+      const newNode: Node = {
         id: getId(),
         type,
         position,
-        data: { label: `${type} node` },
+        data: { name: "", label: `${type} node` },
       };
 
       setNodes((nds) => [...nds, newNode]);
+      setEditingNode(newNode);
     },
     [screenToFlowPosition, type, setNodes]
   );
+
+  const onNodeDoubleClick = useCallback(
+    (_event: React.MouseEvent, node: Node) => {
+      setEditingNode(node);
+    },
+    []
+  );
+
+  const handleModalSave = useCallback(
+    (nodeId: string, data: { name: string; label: string }) => {
+      setNodes((nds) =>
+        nds.map((node) =>
+          node.id === nodeId ? { ...node, data: { ...node.data, ...data } } : node
+        )
+      );
+    },
+    [setNodes]
+  );
+
+  const handleModalClose = useCallback(() => {
+    setEditingNode(null);
+  }, []);
 
   return (
     <div className="automation-builder">
@@ -96,6 +121,7 @@ const AutomationBuilder = () => {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onNodeDoubleClick={onNodeDoubleClick}
           fitView
           className="overview"
           onDrop={onDrop}
@@ -108,6 +134,11 @@ const AutomationBuilder = () => {
         </ReactFlow>
       </div>
       <Sidebar />
+      <NodeEditModal
+        node={editingNode}
+        onSave={handleModalSave}
+        onClose={handleModalClose}
+      />
     </div>
   );
 };
