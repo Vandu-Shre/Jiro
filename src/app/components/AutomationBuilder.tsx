@@ -19,6 +19,7 @@ import {
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import NodeEditModal from "./NodeEditModal";
+import CreateAutomationModal from "./CreateAutomationModal";
 import { useDnD } from "../contexts/DnDContext";
 
 import "@xyflow/react/dist/style.css";
@@ -42,6 +43,7 @@ const AutomationBuilder = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [editingNode, setEditingNode] = useState<Node | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [autoSave, setAutoSave] = useState(false);
   const [saving, setSaving] = useState(false);
   const [automationId, setAutomationId] = useState<string | null>(null);
@@ -188,13 +190,17 @@ const AutomationBuilder = () => {
     setEditingNode(null);
   }, []);
 
-  const handleCreate = useCallback(async () => {
+  const handleCreateClick = useCallback(() => {
+    setShowCreateModal(true);
+  }, []);
+
+  const handleCreateAutomation = useCallback(async (name: string) => {
     try {
       const response = await fetch("/api/automations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: `Automation ${new Date().toLocaleString()}`,
+          name,
           nodes: [],
           edges: [],
         }),
@@ -231,13 +237,18 @@ const AutomationBuilder = () => {
   return (
     <div className="app-container">
       <Navbar
-        onCreate={handleCreate}
+        onCreate={handleCreateClick}
         onSave={handleSave}
         saving={saving}
         autoSave={autoSave}
         setAutoSave={setAutoSave}
         onLoadAutomation={handleLoadAutomation}
         currentAutomationId={automationId}
+      />
+      <CreateAutomationModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreate={handleCreateAutomation}
       />
       <div className="automation-builder">
         <div className="reactflow-wrapper" ref={reactFlowWrapper}>

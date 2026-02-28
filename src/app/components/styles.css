@@ -226,6 +226,7 @@
     margin: 0;
     font-size: 18px;
     font-weight: 600;
+    color: #000000;
 }
 
 .modal-close {
@@ -257,15 +258,17 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 500;
-    color: #333;
+    color: #000000;
 }
 
 .modal-body input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #ddd;
+    border: 1px solid #eee;
     border-radius: 4px;
     font-size: 14px;
+    color: #000000;
+    background-color: #ffffff;
 }
 
 .modal-body input:focus {
