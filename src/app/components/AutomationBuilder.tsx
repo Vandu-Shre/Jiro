@@ -24,6 +24,10 @@ import { useDnD } from "../contexts/DnDContext";
 
 import "@xyflow/react/dist/style.css";
 import "./styles.css";
+import StartNode from "./nodes/StartNode";
+import EndNode from "./nodes/EndNode";
+import DefaultNode from "./nodes/DefaultNode";
+import DelayNode from "./nodes/DelayNode";
 import EmailNode from "./nodes/EmailNode";
 
 let id = 0;
@@ -31,6 +35,10 @@ const getId = () => `dndnode_${id++}`;
 
 // list of possible node types
 const nodeTypes: NodeTypes = {
+  input: StartNode,
+  output: EndNode,
+  default: DefaultNode,
+  delay: DelayNode,
   email: EmailNode,
 };
 
@@ -155,11 +163,33 @@ const AutomationBuilder = () => {
         x: event.clientX,
         y: event.clientY,
       });
+      const getDefaultLabel = (nodeType: string) => {
+        switch (nodeType) {
+          case "input":
+            return "Start";
+          case "output":
+            return "End";
+          default:
+            return `${nodeType.charAt(0).toUpperCase()}${nodeType.slice(1)}`;
+        }
+      };
+
+      const getDefaultData = (nodeType: string) => {
+        const label = getDefaultLabel(nodeType);
+        if (nodeType === "delay") {
+          return { label, delay: 1000 };
+        }
+        if (nodeType === "email") {
+          return { label, email: "" };
+        }
+        return { label };
+      };
+
       const newNode: Node = {
         id: getId(),
         type,
         position,
-        data: { name: "", label: `${type} node` },
+        data: getDefaultData(type),
       };
 
       setNodes((nds) => [...nds, newNode]);
@@ -176,7 +206,7 @@ const AutomationBuilder = () => {
   );
 
   const handleModalSave = useCallback(
-    (nodeId: string, data: { name: string; label: string }) => {
+    (nodeId: string, data: { label: string; delay?: number; email?: string }) => {
       setNodes((nds) =>
         nds.map((node) =>
           node.id === nodeId ? { ...node, data: { ...node.data, ...data } } : node
