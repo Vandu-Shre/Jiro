@@ -2,6 +2,17 @@
     box-sizing: border-box;
 }
 
+/* Override ReactFlow default light grey text */
+.react-flow__node {
+    color: #1a1a1a;
+}
+
+.react-flow__node-default,
+.react-flow__node-input,
+.react-flow__node-output {
+    color: #1a1a1a;
+}
+
 .automation-builder {
     display: flex;
     flex-direction: row;
@@ -16,32 +27,39 @@
 
 .automation-builder aside.sidebar {
     background: #fcfcfc;
-    border-left: 1px solid #000000;
+    border-left: 1px solid #ddd;
     padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.automation-builder aside .sidebar-content {
+    flex: 1;
+}
+
+.automation-builder aside .sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
 }
 
 .automation-builder aside .description {
     margin-bottom: 10px;
+    color: #000000;
 }
 
+
 .automation-builder .dndnode {
-    height: 20px;
-    padding: 4px;
-    border: 1px solid #1a192b;
-    border-radius: 2px;
+    padding: 10px 16px;
+    border: 1px solid #0070f3;
+    border-radius: 4px;
     margin-bottom: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: grab;
-}
-
-.automation-builder .dndnode.input {
-    background-color: chartreuse;
-}
-
-.automation-builder .dndnode.output {
-    background-color: aqua;
+    color: #ffffff;
+    background-color: #0070f3;
 }
 
 /* Modal styles */
@@ -159,4 +177,177 @@
 
 .btn-save:hover {
     background: #0060df;
+}
+
+/* Toggle styles */
+.toggle {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 10px;
+}
+
+.toggle input {
+    display: none;
+}
+
+.toggle-slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: #ccc;
+    border-radius: 24px;
+    transition: background 0.2s;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+
+.toggle input:checked + .toggle-slider {
+    background: #0070f3;
+}
+
+.toggle input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.toggle-label {
+    font-size: 14px;
+    color: #333;
+}
+
+/* Light mode styles */
+.automation-builder {
+    background: #ffffff;
+}
+
+.react-flow__background {
+    background: #ffffff;
+}
+
+.react-flow__background pattern circle {
+    fill: #000000;
+}
+
+.react-flow__node,
+.react-flow__node *,
+.react-flow__node-default,
+.react-flow__node-default *,
+.react-flow__node-input,
+.react-flow__node-input *,
+.react-flow__node-output,
+.react-flow__node-output * {
+    color: #000000 !important;
+}
+
+.react-flow__node-default,
+.react-flow__node-input,
+.react-flow__node-output {
+    background: #ffffff;
+    border-color: #1a192b;
+}
+
+.react-flow__edge-path {
+    stroke: #000000;
+}
+
+.react-flow__controls button {
+    background: #ffffff;
+    border-color: #ddd;
+    fill: #000000;
+}
+
+.react-flow__controls button:hover {
+    background: #f5f5f5;
+}
+
+.react-flow__controls button svg {
+    fill: #000000;
+}
+
+/* Dark mode styles */
+:root.dark .automation-builder {
+    background: #1a1a1a;
+}
+
+:root.dark .automation-builder aside.sidebar {
+    background: #2a2a2a;
+    border-left-color: #444;
+}
+
+:root.dark .automation-builder aside .sidebar-footer {
+    border-top-color: #444;
+}
+
+:root.dark .automation-builder aside .description {
+    color: #ccc;
+}
+
+
+:root.dark .automation-builder .dndnode {
+    border-color: #0060df;
+    background-color: #0060df;
+    color: #ffffff;
+}
+
+:root.dark .toggle-label {
+    color: #ccc;
+}
+
+:root.dark .react-flow__background {
+    background: #1a1a1a;
+}
+
+:root.dark .react-flow__background pattern circle {
+    fill: #555555;
+}
+
+:root.dark .react-flow__node,
+:root.dark .react-flow__node *,
+:root.dark .react-flow__node-default,
+:root.dark .react-flow__node-default *,
+:root.dark .react-flow__node-input,
+:root.dark .react-flow__node-input *,
+:root.dark .react-flow__node-output,
+:root.dark .react-flow__node-output * {
+    color: #eeeeee !important;
+}
+
+:root.dark .react-flow__node,
+:root.dark .react-flow__node-default,
+:root.dark .react-flow__node-input,
+:root.dark .react-flow__node-output {
+    background: #2a2a2a;
+    border-color: #555;
+}
+
+:root.dark .react-flow__edge-path {
+    stroke: #888;
+}
+
+:root.dark .react-flow__minimap {
+    background: #2a2a2a;
+}
+
+:root.dark .react-flow__controls button {
+    background: #2a2a2a;
+    border-color: #444;
+    fill: #eeeeee;
+}
+
+:root.dark .react-flow__controls button:hover {
+    background: #3a3a3a;
+}
+
+:root.dark .react-flow__controls button svg {
+    fill: #eeeeee;
 }
