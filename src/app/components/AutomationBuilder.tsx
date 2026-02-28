@@ -31,8 +31,7 @@ import DefaultNode from "./nodes/DefaultNode";
 import DelayNode from "./nodes/DelayNode";
 import EmailNode from "./nodes/EmailNode";
 
-let id = 0;
-const getId = () => `dndnode_${id++}`;
+const getId = () => `node_${crypto.randomUUID()}`;
 
 // list of possible node types
 const nodeTypes: NodeTypes = {
