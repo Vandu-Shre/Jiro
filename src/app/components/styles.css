@@ -318,6 +318,66 @@
     background: #0060df;
 }
 
+.btn-save:disabled {
+    background: #ccc;
+    border-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Mode tabs for modal */
+.mode-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.mode-tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: #f5f5f5;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.mode-tab:hover {
+    background: #eee;
+}
+
+.mode-tab.active {
+    background: #0070f3;
+    color: white;
+}
+
+/* Automation select dropdown */
+.automation-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #000000;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.automation-select:focus {
+    outline: none;
+    border-color: #0070f3;
+    box-shadow: 0 0 0 2px rgba(0, 112, 243, 0.1);
+}
+
+.loading-text,
+.empty-text {
+    color: #666;
+    font-size: 14px;
+    padding: 10px 0;
+}
+
 /* Toggle styles */
 .toggle {
     display: flex;
@@ -634,5 +694,87 @@
 }
 
 :root.dark .custom-node .node-detail {
+    color: #aaa;
+}
+
+/* Dark mode modal styles */
+:root.dark .modal {
+    background: #2a2a2a;
+}
+
+:root.dark .modal-header {
+    border-bottom-color: #444;
+}
+
+:root.dark .modal-header h2 {
+    color: #eeeeee;
+}
+
+:root.dark .modal-close {
+    color: #aaa;
+}
+
+:root.dark .modal-close:hover {
+    color: #eee;
+}
+
+:root.dark .modal-body label {
+    color: #eeeeee;
+}
+
+:root.dark .modal-body input {
+    background-color: #3a3a3a;
+    border-color: #444;
+    color: #eeeeee;
+}
+
+:root.dark .modal-body input:focus {
+    border-color: #0070f3;
+}
+
+:root.dark .modal-footer {
+    border-top-color: #444;
+}
+
+:root.dark .btn-cancel {
+    background: #3a3a3a;
+    border-color: #444;
+    color: #ccc;
+}
+
+:root.dark .btn-cancel:hover {
+    background: #4a4a4a;
+}
+
+:root.dark .mode-tabs {
+    border-color: #444;
+}
+
+:root.dark .mode-tab {
+    background: #3a3a3a;
+    color: #aaa;
+}
+
+:root.dark .mode-tab:hover {
+    background: #4a4a4a;
+}
+
+:root.dark .mode-tab.active {
+    background: #0070f3;
+    color: white;
+}
+
+:root.dark .automation-select {
+    background-color: #3a3a3a;
+    border-color: #444;
+    color: #eeeeee;
+}
+
+:root.dark .automation-select:focus {
+    border-color: #0070f3;
+}
+
+:root.dark .loading-text,
+:root.dark .empty-text {
     color: #aaa;
 }

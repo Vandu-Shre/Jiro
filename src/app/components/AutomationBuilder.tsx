@@ -51,23 +51,12 @@ const AutomationBuilder = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [editingNode, setEditingNode] = useState<Node | null>(null);
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(true);
+  const [isInitialModal, setIsInitialModal] = useState(true);
   const [autoSave, setAutoSave] = useState(false);
   const [saving, setSaving] = useState(false);
   const [automationId, setAutomationId] = useState<string | null>(null);
   const isInitialLoad = useRef(true);
-
-  // we load the data from the server on mount
-  useEffect(() => {
-    const getData = async () => {
-      const data = await fetch("/api/automation");
-      const automation = await data.json();
-      setNodes(automation.nodes);
-      setEdges(automation.edges);
-      isInitialLoad.current = false;
-    };
-    getData();
-  }, [setNodes, setEdges]);
 
   // Auto save effect with debouncing
   useEffect(() => {
@@ -221,6 +210,7 @@ const AutomationBuilder = () => {
   }, []);
 
   const handleCreateClick = useCallback(() => {
+    setIsInitialModal(false);
     setShowCreateModal(true);
   }, []);
 
@@ -242,6 +232,7 @@ const AutomationBuilder = () => {
         setEdges([]);
         setAutomationId(data._id);
         isInitialLoad.current = false;
+        setIsInitialModal(false);
       }
     } catch (error) {
       console.error("Failed to create automation:", error);
@@ -322,6 +313,12 @@ const AutomationBuilder = () => {
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
         onCreate={handleCreateAutomation}
+        onLoad={(id) => {
+          handleLoadAutomation(id);
+          setIsInitialModal(false);
+        }}
+        disableClose={isInitialModal}
+        showLoadOption={isInitialModal}
       />
       <div className="automation-builder">
         <div className="reactflow-wrapper" ref={reactFlowWrapper}>
