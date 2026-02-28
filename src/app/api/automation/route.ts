@@ -1,11 +1,10 @@
-import { initialEdges, initialNodes } from "@/app/Constants";
 import { NextRequest } from "next/server";
 
 export async function GET() {
   return new Response(
     JSON.stringify({
-      nodes: initialNodes,
-      edges: initialEdges,
+      nodes: [],
+      edges: [],
     }),
     {
       status: 200,
