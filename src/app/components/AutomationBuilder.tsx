@@ -264,6 +264,47 @@ const AutomationBuilder = () => {
     }
   }, [setNodes, setEdges]);
 
+  const handleExport = useCallback(() => {
+    const workflow = {
+      name: `Workflow Export ${new Date().toISOString()}`,
+      nodes,
+      edges,
+    };
+    const blob = new Blob([JSON.stringify(workflow, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `workflow-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [nodes, edges]);
+
+  const handleImport = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const workflow = JSON.parse(content);
+        if (workflow.nodes && Array.isArray(workflow.nodes) && workflow.edges && Array.isArray(workflow.edges)) {
+          isInitialLoad.current = true;
+          setNodes(workflow.nodes);
+          setEdges(workflow.edges);
+          setAutomationId(null);
+          isInitialLoad.current = false;
+          alert("Workflow imported successfully!");
+        } else {
+          alert("Invalid workflow file format");
+        }
+      } catch (error) {
+        console.error("Failed to import workflow:", error);
+        alert("Failed to parse workflow file");
+      }
+    };
+    reader.readAsText(file);
+  }, [setNodes, setEdges]);
+
   return (
     <div className="app-container">
       <Navbar
@@ -274,6 +315,8 @@ const AutomationBuilder = () => {
         setAutoSave={setAutoSave}
         onLoadAutomation={handleLoadAutomation}
         currentAutomationId={automationId}
+        onExport={handleExport}
+        onImport={handleImport}
       />
       <CreateAutomationModal
         isOpen={showCreateModal}

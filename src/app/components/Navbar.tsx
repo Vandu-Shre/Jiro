@@ -17,12 +17,27 @@ type NavbarProps = {
   setAutoSave: (autoSave: boolean) => void;
   onLoadAutomation: (id: string) => void;
   currentAutomationId: string | null;
+  onExport: () => void;
+  onImport: (file: File) => void;
 };
 
-const Navbar = ({ onCreate, onSave, saving, autoSave, setAutoSave, onLoadAutomation, currentAutomationId }: NavbarProps) => {
+const Navbar = ({ onCreate, onSave, saving, autoSave, setAutoSave, onLoadAutomation, currentAutomationId, onExport, onImport }: NavbarProps) => {
   const { darkMode, setDarkMode } = useTheme();
   const [automations, setAutomations] = useState<Automation[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const handleImportClick = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        onImport(file);
+      }
+    };
+    input.click();
+  };
 
   useEffect(() => {
     const fetchAutomations = async () => {
@@ -108,6 +123,20 @@ const Navbar = ({ onCreate, onSave, saving, autoSave, setAutoSave, onLoadAutomat
           <span className="toggle-slider"></span>
           <span className="toggle-label">Auto save</span>
         </label>
+        <button className="navbar-btn" onClick={onExport} title="Export workflow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <button className="navbar-btn" onClick={handleImportClick} title="Import workflow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </button>
       </div>
       <div className="navbar-right">
         <label className="toggle">
