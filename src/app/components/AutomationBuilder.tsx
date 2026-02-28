@@ -21,6 +21,7 @@ import Sidebar from "./Sidebar";
 import NodeEditModal from "./NodeEditModal";
 import CreateAutomationModal from "./CreateAutomationModal";
 import { useDnD } from "../contexts/DnDContext";
+import { useTheme } from "../contexts/ThemeContext";
 
 import "@xyflow/react/dist/style.css";
 import "./styles.css";
@@ -47,6 +48,7 @@ const AutomationBuilder = () => {
 
   const { screenToFlowPosition } = useReactFlow();
   const { type } = useDnD();
+  const { darkMode, setDarkMode } = useTheme();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -209,6 +211,50 @@ const AutomationBuilder = () => {
     setEditingNode(null);
   }, []);
 
+  // Add node at center of viewport
+  const addNodeAtCenter = useCallback((nodeType: string) => {
+    const wrapper = reactFlowWrapper.current as HTMLElement | null;
+    if (!wrapper) return;
+
+    const rect = wrapper.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const position = screenToFlowPosition({ x: centerX, y: centerY });
+
+    const getDefaultLabel = (type: string) => {
+      switch (type) {
+        case "input":
+          return "Start";
+        case "output":
+          return "End";
+        default:
+          return `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+      }
+    };
+
+    const getDefaultData = (type: string) => {
+      const label = getDefaultLabel(type);
+      if (type === "delay") {
+        return { label, delay: 1000 };
+      }
+      if (type === "email") {
+        return { label, email: "" };
+      }
+      return { label };
+    };
+
+    const newNode: Node = {
+      id: getId(),
+      type: nodeType,
+      position,
+      data: getDefaultData(nodeType),
+    };
+
+    setNodes((nds) => [...nds, newNode]);
+    setEditingNode(newNode);
+  }, [screenToFlowPosition, setNodes]);
+
   const handleCreateClick = useCallback(() => {
     setIsInitialModal(false);
     setShowCreateModal(true);
@@ -295,6 +341,93 @@ const AutomationBuilder = () => {
     };
     reader.readAsText(file);
   }, [setNodes, setEdges]);
+
+  // Keyboard shortcuts handler
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Skip if user is typing in an input field or modal is open
+      const target = event.target as HTMLElement;
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable ||
+        showCreateModal ||
+        editingNode
+      ) {
+        return;
+      }
+
+      // Support both Cmd (Mac) and Ctrl (Windows/Linux)
+      const modifier = event.metaKey || event.ctrlKey;
+
+      if (modifier) {
+        switch (event.key.toLowerCase()) {
+          case "a":
+            event.preventDefault();
+            addNodeAtCenter("input"); // Start node
+            break;
+          case "b":
+            event.preventDefault();
+            addNodeAtCenter("output"); // End node
+            break;
+          case "e":
+            event.preventDefault();
+            addNodeAtCenter("email"); // Email node
+            break;
+          case "d":
+            event.preventDefault();
+            addNodeAtCenter("delay"); // Delay node
+            break;
+          case "s":
+            event.preventDefault();
+            handleSave(); // Save
+            break;
+          case "n":
+            event.preventDefault();
+            handleCreateClick(); // New automation
+            break;
+          case "o":
+            event.preventDefault();
+            handleExport(); // Export
+            break;
+          case "i":
+            event.preventDefault();
+            // Trigger import file dialog
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json";
+            input.onchange = (e) => {
+              const file = (e.target as HTMLInputElement).files?.[0];
+              if (file) handleImport(file);
+            };
+            input.click();
+            break;
+          case "k":
+            event.preventDefault();
+            setDarkMode(!darkMode); // Toggle dark mode
+            break;
+          case "j":
+            event.preventDefault();
+            setAutoSave(!autoSave); // Toggle auto save
+            break;
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    addNodeAtCenter,
+    handleSave,
+    handleCreateClick,
+    handleExport,
+    handleImport,
+    darkMode,
+    setDarkMode,
+    autoSave,
+    showCreateModal,
+    editingNode,
+  ]);
 
   return (
     <div className="app-container">
