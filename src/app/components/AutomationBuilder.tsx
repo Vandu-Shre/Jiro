@@ -16,6 +16,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 
+import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import NodeEditModal from "./NodeEditModal";
 import { useDnD } from "../contexts/DnDContext";
@@ -41,6 +42,10 @@ const AutomationBuilder = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [editingNode, setEditingNode] = useState<Node | null>(null);
+  const [autoSave, setAutoSave] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [automationId, setAutomationId] = useState<string | null>(null);
+  const isInitialLoad = useRef(true);
 
   // we load the data from the server on mount
   useEffect(() => {
@@ -49,9 +54,80 @@ const AutomationBuilder = () => {
       const automation = await data.json();
       setNodes(automation.nodes);
       setEdges(automation.edges);
+      isInitialLoad.current = false;
     };
     getData();
   }, [setNodes, setEdges]);
+
+  // Auto save effect with debouncing
+  useEffect(() => {
+    if (!autoSave || isInitialLoad.current) return;
+
+    const timeoutId = setTimeout(async () => {
+      setSaving(true);
+      try {
+        if (automationId) {
+          // Update existing automation
+          await fetch(`/api/automations/${automationId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nodes, edges }),
+          });
+        } else {
+          // Create new automation
+          const response = await fetch("/api/automations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: `Automation ${new Date().toLocaleString()}`,
+              nodes,
+              edges,
+            }),
+          });
+          const data = await response.json();
+          setAutomationId(data._id);
+        }
+      } catch (error) {
+        console.error("Auto save failed:", error);
+      } finally {
+        setSaving(false);
+      }
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
+  }, [nodes, edges, autoSave, automationId]);
+
+  // Manual save handler
+  const handleSave = useCallback(async () => {
+    setSaving(true);
+    try {
+      if (automationId) {
+        await fetch(`/api/automations/${automationId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nodes, edges }),
+        });
+      } else {
+        const response = await fetch("/api/automations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: `Automation ${new Date().toLocaleString()}`,
+            nodes,
+            edges,
+          }),
+        });
+        const data = await response.json();
+        setAutomationId(data._id);
+      }
+      alert("Automation saved successfully!");
+    } catch (error) {
+      console.error("Save failed:", error);
+      alert("Failed to save automation");
+    } finally {
+      setSaving(false);
+    }
+  }, [nodes, edges, automationId]);
 
   // various callbacks
   const onConnect: OnConnect = useCallback(
@@ -112,10 +188,60 @@ const AutomationBuilder = () => {
     setEditingNode(null);
   }, []);
 
+  const handleCreate = useCallback(async () => {
+    try {
+      const response = await fetch("/api/automations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `Automation ${new Date().toLocaleString()}`,
+          nodes: [],
+          edges: [],
+        }),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        isInitialLoad.current = true;
+        setNodes([]);
+        setEdges([]);
+        setAutomationId(data._id);
+        isInitialLoad.current = false;
+      }
+    } catch (error) {
+      console.error("Failed to create automation:", error);
+    }
+  }, [setNodes, setEdges]);
+
+  const handleLoadAutomation = useCallback(async (id: string) => {
+    try {
+      const response = await fetch(`/api/automations/${id}`);
+      if (response.ok) {
+        const automation = await response.json();
+        isInitialLoad.current = true;
+        setNodes(automation.nodes || []);
+        setEdges(automation.edges || []);
+        setAutomationId(automation._id);
+        isInitialLoad.current = false;
+      }
+    } catch (error) {
+      console.error("Failed to load automation:", error);
+    }
+  }, [setNodes, setEdges]);
+
   return (
-    <div className="automation-builder">
-      <div className="reactflow-wrapper" ref={reactFlowWrapper}>
-        <ReactFlow
+    <div className="app-container">
+      <Navbar
+        onCreate={handleCreate}
+        onSave={handleSave}
+        saving={saving}
+        autoSave={autoSave}
+        setAutoSave={setAutoSave}
+        onLoadAutomation={handleLoadAutomation}
+        currentAutomationId={automationId}
+      />
+      <div className="automation-builder">
+        <div className="reactflow-wrapper" ref={reactFlowWrapper}>
+          <ReactFlow
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}
@@ -139,6 +265,7 @@ const AutomationBuilder = () => {
         onSave={handleModalSave}
         onClose={handleModalClose}
       />
+      </div>
     </div>
   );
 };
